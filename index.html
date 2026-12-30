@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>STAR VERIFY</title>
+  <style>
+    :root{
+      --bg1:#060814;
+      --bg2:#131b3a;
+      --glass:rgba(15,23,48,.62);
+      --line:rgba(165,210,255,.22);
+      --text:#f4f7ff;
+      --muted:#a6b4d8;
+      --star:#ffe27a;
+      --cyan:#7dd3fc;
+      --ok:#4ade80;
+      --err:#fb7185;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;overflow:hidden;
+      background:radial-gradient(circle at 50% 15%,var(--bg2) 0%,var(--bg1) 72%);
+      color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    canvas#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+    .card{
+      position:relative;z-index:1;width:100%;max-width:410px;
+      background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border:1px solid var(--line);border-radius:26px;padding:30px 22px;text-align:center;
+      box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+      font-size:12px;color:var(--star);background:rgba(255,226,122,.12);border:1px solid rgba(255,226,122,.28);
+      margin-bottom:12px;
+    }
+    h1{margin:0 0 6px;font-size:22px;letter-spacing:.04em}
+    p{margin:0 0 22px;color:var(--muted);font-size:13.5px;line-height:1.55}
+    .ring-wrap{position:relative;width:176px;height:176px;margin:0 auto 18px}
+    svg{width:176px;height:176px;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(125,211,252,.35))}
+    circle{fill:none;stroke-width:7}
+    .track{stroke:rgba(255,255,255,.12)}
+    .prog{stroke:url(#starGrad);stroke-linecap:round}
+    .hold-btn{
+      position:absolute;inset:16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);
+      background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.16),rgba(18,27,58,.92));
+      color:var(--text);font-size:15px;font-weight:700;cursor:pointer;
+      touch-action:none;user-select:none;display:grid;place-items:center;gap:2px;
+      box-shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+    .hold-btn .star{font-size:28px;line-height:1;color:var(--star);text-shadow:0 0 14px rgba(255,226,122,.7)}
+    .hold-btn:active{transform:scale(.97)}
+    .status{min-height:44px;font-size:13.5px;line-height:1.5;color:var(--muted);white-space:pre-line}
+    .ok{color:var(--ok);font-weight:700}
+    .err{color:var(--err);font-weight:700}
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <main class="card">
+    <div class="badge">✦ STAR HOLD VERIFY</div>
+    <h1>長押し認証</h1>
+    <p>星が満ちるまで2秒間押し続けてください。</p>
+
+    <div class="ring-wrap">
+      <svg viewBox="0 0 176 176">
+        <defs>
+          <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffe27a" />
+            <stop offset="100%" stop-color="#7dd3fc" />
+          </linearGradient>
+        </defs>
+        <circle class="track" cx="88" cy="88" r="76" />
+        <circle id="prog" class="prog" cx="88" cy="88" r="76" stroke-dasharray="477.52" stroke-dashoffset="477.52" />
+      </svg>
+      <button id="holdBtn" class="hold-btn" type="button">
+        <span>
+          <span class="star">✦</span><br />
+          HOLD
+        </span>
+      </button>
+    </div>
+
+    <div id="status" class="status">パラメータを確認中...</div>
+  </main>
+
+  <script>
+    // 背景の星空アニメーション
+    const canvas = document.getElementById("sky");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    function resizeSky() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(110, Math.floor((innerWidth * innerHeight) / 9000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: 0.7 + Math.random() * 2.1,
+        a: Math.random() * Math.PI * 2,
+        s: 0.015 + Math.random() * 0.03,
+        gold: Math.random() < 0.28
+      }));
+    }
+    function drawSky() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (const st of stars) {
+        st.a += st.s;
+        const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(st.a));
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fillStyle = st.gold ? `rgba(255,226,122,${alpha})` : `rgba(226,238,255,${alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawSky);
+    }
+    resizeSky();
+    addEventListener("resize", resizeSky);
+    drawSky();
+
+    // 認証処理
+    const params = new URLSearchParams(location.search);
+    const guild = params.get("guild") || "";
+    const user = params.get("user") || "";
+    const role = params.get("role") || "";
+    const removeRole = params.get("remove_role") || "";
+    const exp = params.get("exp") || "";
+    const sig = params.get("sig") || "";
+
+    const btn = document.getElementById("holdBtn");
+    const prog = document.getElementById("prog");
+    const statusEl = document.getElementById("status");
+
+    const CIRC = 2 * Math.PI * 76;
+    const HOLD_MS = 2000;
+
+    let rafId = null;
+    let startTime = 0;
+    let done = false;
+    let sending = false;
+
+    function hasRequiredParams() {
+      return Boolean(guild && user && role && exp && sig);
+    }
+
+    function setProgress(ratio) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      prog.style.strokeDashoffset = String(CIRC * (1 - clamped));
+    }
+
+    function setStatus(text, type = "") {
+      statusEl.className = "status " + type;
+      statusEl.textContent = text;
+    }
+
+    if (!hasRequiredParams()) {
+      btn.disabled = true;
+      setStatus("認証パラメータが不足しています。\nDiscordの認証ボタンから開いてください。", "err");
+    } else {
+      setStatus("✦ 準備完了。2秒間押し続けてください。");
+    }
+
+    async function submitVerify() {
+      if (sending) return;
+      sending = true;
+      btn.disabled = true;
+      setStatus("✦ 認証情報を送信中...");
+
+      try {
+        const res = await fetch("/api/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            guild_id: guild,
+            user_id: user,
+            role_id: role,
+            remove_role_id: removeRole || null,
+            exp: Number(exp),
+            sig
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        done = true;
+        setProgress(1);
+        setStatus("✦ 認証完了。Discordに戻ってロールを確認してください。", "ok");
+      } catch (e) {
+        done = false;
+        btn.disabled = false;
+        setStatus(`認証に失敗しました: ${e.message}\nやり直してください。`, "err");
+      } finally {
+        sending = false;
+      }
+    }
+
+    function tick(now) {
+      if (done || sending) return;
+      const ratio = (now - startTime) / HOLD_MS;
+      setProgress(ratio);
+      if (ratio >= 1) {
+        submitVerify();
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startHold(e) {
+      if (btn.disabled || done || sending) return;
+      e.preventDefault();
+      startTime = performance.now();
+      setStatus("✦ 星を集めています...");
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function cancelHold() {
+      if (done || sending) return;
+      cancelAnimationFrame(rafId);
+      setProgress(0);
+      if (hasRequiredParams()) {
+        setStatus("途中で離されました。もう一度2秒長押ししてください。");
+      }
+    }
+
+    btn.addEventListener("pointerdown", startHold);
+    btn.addEventListener("pointerup", cancelHold);
+    btn.addEventListener("pointercancel", cancelHold);
+    btn.addEventListener("pointerleave", cancelHold);
+  </script>
+</body>
+</html>
