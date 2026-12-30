@@ -3,126 +3,123 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>STAR VERIFY</title>
+  <title>verify</title>
   <style>
-    :root{
-      --bg1:#060814;
-      --bg2:#131b3a;
-      --glass:rgba(15,23,48,.62);
-      --line:rgba(165,210,255,.22);
-      --text:#f4f7ff;
-      --muted:#a6b4d8;
-      --star:#ffe27a;
-      --cyan:#7dd3fc;
-      --ok:#4ade80;
-      --err:#fb7185;
-    }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{
-      margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;overflow:hidden;
-      background:radial-gradient(circle at 50% 15%,var(--bg2) 0%,var(--bg1) 72%);
-      color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    html,body{
+      margin:0;width:100%;height:100%;overflow:hidden;
+      background:#000;color:#fff;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     }
-    canvas#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-    .card{
-      position:relative;z-index:1;width:100%;max-width:410px;
-      background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-      border:1px solid var(--line);border-radius:26px;padding:30px 22px;text-align:center;
-      box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+    canvas#sky{
+      position:fixed;inset:0;width:100%;height:100%;display:block;
     }
-    .badge{
-      display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
-      font-size:12px;color:var(--star);background:rgba(255,226,122,.12);border:1px solid rgba(255,226,122,.28);
-      margin-bottom:12px;
+    .center{
+      position:fixed;inset:0;display:grid;place-items:center;
+      pointer-events:none;
     }
-    h1{margin:0 0 6px;font-size:22px;letter-spacing:.04em}
-    p{margin:0 0 22px;color:var(--muted);font-size:13.5px;line-height:1.55}
-    .ring-wrap{position:relative;width:176px;height:176px;margin:0 auto 18px}
-    svg{width:176px;height:176px;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(125,211,252,.35))}
-    circle{fill:none;stroke-width:7}
-    .track{stroke:rgba(255,255,255,.12)}
-    .prog{stroke:url(#starGrad);stroke-linecap:round}
-    .hold-btn{
-      position:absolute;inset:16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);
-      background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.16),rgba(18,27,58,.92));
-      color:var(--text);font-size:15px;font-weight:700;cursor:pointer;
-      touch-action:none;user-select:none;display:grid;place-items:center;gap:2px;
-      box-shadow:0 10px 30px rgba(0,0,0,.4);
+    .ring-box{
+      position:relative;width:184px;height:184px;
+      display:grid;place-items:center;pointer-events:auto;
     }
-    .hold-btn .star{font-size:28px;line-height:1;color:var(--star);text-shadow:0 0 14px rgba(255,226,122,.7)}
-    .hold-btn:active{transform:scale(.97)}
-    .status{min-height:44px;font-size:13.5px;line-height:1.5;color:var(--muted);white-space:pre-line}
-    .ok{color:var(--ok);font-weight:700}
-    .err{color:var(--err);font-weight:700}
+    svg{
+      position:absolute;inset:0;width:100%;height:100%;
+      transform:rotate(-90deg);pointer-events:none;
+    }
+    circle{fill:none;stroke-width:3}
+    .track{stroke:rgba(255,255,255,.92)}
+    .prog{stroke:#4ade80;stroke-linecap:round}
+    .btn{
+      width:176px;height:176px;border-radius:999px;
+      border:0;background:transparent;color:#fff;
+      cursor:pointer;touch-action:none;user-select:none;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      padding:0;
+    }
+    .btn:disabled{cursor:default;opacity:.85}
+    .title{
+      font-size:15px;font-weight:600;letter-spacing:.14em;line-height:1.25;
+    }
+    .sub{
+      font-size:13px;font-weight:400;color:rgba(255,255,255,.78);letter-spacing:.04em;
+    }
+    .msg{
+      position:fixed;left:0;right:0;bottom:14%;
+      text-align:center;font-size:12px;letter-spacing:.06em;
+      color:rgba(255,255,255,.55);padding:0 20px;pointer-events:none;
+      white-space:pre-line;
+    }
+    .ok{color:#4ade80}
+    .err{color:#f87171}
   </style>
 </head>
 <body>
   <canvas id="sky"></canvas>
 
-  <main class="card">
-    <div class="badge">✦ STAR HOLD VERIFY</div>
-    <h1>長押し認証</h1>
-    <p>星が満ちるまで2秒間押し続けてください。</p>
-
-    <div class="ring-wrap">
-      <svg viewBox="0 0 176 176">
-        <defs>
-          <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ffe27a" />
-            <stop offset="100%" stop-color="#7dd3fc" />
-          </linearGradient>
-        </defs>
-        <circle class="track" cx="88" cy="88" r="76" />
-        <circle id="prog" class="prog" cx="88" cy="88" r="76" stroke-dasharray="477.52" stroke-dashoffset="477.52" />
+  <div class="center">
+    <div class="ring-box">
+      <svg viewBox="0 0 184 184">
+        <circle class="track" cx="92" cy="92" r="88" />
+        <circle id="prog" class="prog" cx="92" cy="92" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92" />
       </svg>
-      <button id="holdBtn" class="hold-btn" type="button">
-        <span>
-          <span class="star">✦</span><br />
-          HOLD
-        </span>
+      <button id="holdBtn" class="btn" type="button">
+        <span id="titleText" class="title">START</span>
+        <span id="subText" class="sub">verify now</span>
       </button>
     </div>
+  </div>
 
-    <div id="status" class="status">パラメータを確認中...</div>
-  </main>
+  <div id="msg" class="msg"></div>
 
   <script>
-    // 背景の星空アニメーション
     const canvas = document.getElementById("sky");
     const ctx = canvas.getContext("2d");
-    let stars = [];
-    function resizeSky() {
+    let drops = [];
+    let speedBoost = 1;
+
+    function resize() {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = innerWidth * dpr;
       canvas.height = innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(110, Math.floor((innerWidth * innerHeight) / 9000));
-      stars = Array.from({ length: count }, () => ({
+      const count = Math.min(260, Math.floor((innerWidth * innerHeight) / 3600));
+      drops = Array.from({ length: count }, () => ({
         x: Math.random() * innerWidth,
         y: Math.random() * innerHeight,
-        r: 0.7 + Math.random() * 2.1,
-        a: Math.random() * Math.PI * 2,
-        s: 0.015 + Math.random() * 0.03,
-        gold: Math.random() < 0.28
+        len: 4 + Math.random() * 14,
+        vy: 1.4 + Math.random() * 3.4,
+        r: 0.7 + Math.random() * 1.35,
+        a: 0.35 + Math.random() * 0.65
       }));
     }
-    function drawSky() {
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      for (const st of stars) {
-        st.a += st.s;
-        const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(st.a));
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        ctx.fillStyle = st.gold ? `rgba(255,226,122,${alpha})` : `rgba(226,238,255,${alpha})`;
-        ctx.fill();
-      }
-      requestAnimationFrame(drawSky);
-    }
-    resizeSky();
-    addEventListener("resize", resizeSky);
-    drawSky();
 
-    // 認証処理
+    function frame() {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, innerWidth, innerHeight);
+      for (const d of drops) {
+        d.y += d.vy * speedBoost;
+        if (d.y - d.len > innerHeight) {
+          d.y = -d.len;
+          d.x = Math.random() * innerWidth;
+        }
+        const grad = ctx.createLinearGradient(d.x, d.y - d.len, d.x, d.y);
+        grad.addColorStop(0, "rgba(255,255,255,0)");
+        grad.addColorStop(1, `rgba(255,255,255,${d.a})`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = d.r * 1.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y - d.len);
+        ctx.lineTo(d.x, d.y);
+        ctx.stroke();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    resize();
+    addEventListener("resize", resize);
+    requestAnimationFrame(frame);
+
     const params = new URLSearchParams(location.search);
     const guild = params.get("guild") || "";
     const user = params.get("user") || "";
@@ -133,42 +130,45 @@
 
     const btn = document.getElementById("holdBtn");
     const prog = document.getElementById("prog");
-    const statusEl = document.getElementById("status");
+    const titleText = document.getElementById("titleText");
+    const subText = document.getElementById("subText");
+    const msg = document.getElementById("msg");
 
-    const CIRC = 2 * Math.PI * 76;
-    const HOLD_MS = 2000;
+    const CIRC = 2 * Math.PI * 88;
+    const HOLD_MS = 1800;
 
     let rafId = null;
     let startTime = 0;
     let done = false;
     let sending = false;
 
-    function hasRequiredParams() {
-      return Boolean(guild && user && role && exp && sig);
-    }
+    const valid = Boolean(guild && user && role && exp && sig);
 
     function setProgress(ratio) {
-      const clamped = Math.max(0, Math.min(1, ratio));
-      prog.style.strokeDashoffset = String(CIRC * (1 - clamped));
+      const c = Math.max(0, Math.min(1, ratio));
+      prog.style.strokeDashoffset = String(CIRC * (1 - c));
     }
 
-    function setStatus(text, type = "") {
-      statusEl.className = "status " + type;
-      statusEl.textContent = text;
+    function setMsg(text, cls = "") {
+      msg.className = "msg " + cls;
+      msg.textContent = text;
     }
 
-    if (!hasRequiredParams()) {
+    if (!valid) {
       btn.disabled = true;
-      setStatus("認証パラメータが不足しています。\nDiscordの認証ボタンから開いてください。", "err");
-    } else {
-      setStatus("✦ 準備完了。2秒間押し続けてください。");
+      titleText.textContent = "INVALID";
+      subText.textContent = "open from discord";
+      setMsg("missing parameters", "err");
     }
 
-    async function submitVerify() {
+    async function sendVerify() {
       if (sending) return;
       sending = true;
       btn.disabled = true;
-      setStatus("✦ 認証情報を送信中...");
+      speedBoost = 3.2;
+      titleText.textContent = "WAIT";
+      subText.textContent = "verifying...";
+      setMsg("");
 
       try {
         const res = await fetch("/api/verify", {
@@ -189,11 +189,17 @@
         }
         done = true;
         setProgress(1);
-        setStatus("✦ 認証完了。Discordに戻ってロールを確認してください。", "ok");
+        titleText.textContent = "DONE";
+        subText.textContent = "return discord";
+        setMsg("verified", "ok");
       } catch (e) {
         done = false;
         btn.disabled = false;
-        setStatus(`認証に失敗しました: ${e.message}\nやり直してください。`, "err");
+        speedBoost = 1;
+        setProgress(0);
+        titleText.textContent = "START";
+        subText.textContent = "verify now";
+        setMsg(e.message || "failed", "err");
       } finally {
         sending = false;
       }
@@ -204,7 +210,7 @@
       const ratio = (now - startTime) / HOLD_MS;
       setProgress(ratio);
       if (ratio >= 1) {
-        submitVerify();
+        sendVerify();
         return;
       }
       rafId = requestAnimationFrame(tick);
@@ -213,8 +219,9 @@
     function startHold(e) {
       if (btn.disabled || done || sending) return;
       e.preventDefault();
+      speedBoost = 2.6;
       startTime = performance.now();
-      setStatus("✦ 星を集めています...");
+      subText.textContent = "hold...";
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(tick);
     }
@@ -222,10 +229,9 @@
     function cancelHold() {
       if (done || sending) return;
       cancelAnimationFrame(rafId);
+      speedBoost = 1;
       setProgress(0);
-      if (hasRequiredParams()) {
-        setStatus("途中で離されました。もう一度2秒長押ししてください。");
-      }
+      subText.textContent = "verify now";
     }
 
     btn.addEventListener("pointerdown", startHold);
